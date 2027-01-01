@@ -75,7 +75,7 @@ def parse_rolls(dice_expression: str):
 
     return rolls
 
-@bot.command(aliases = ['how', 'faq', 'guide', 'comose', 'como-se'])
+@bot.command(aliases = ['how', 'faq', 'guide', 'comose', 'como-se', 'como se'])
 async def tutorial(ctx, *, user: str = ''):
     target = None
     if ctx.message.mentions:
@@ -140,17 +140,17 @@ async def role(ctx, message: str = ''):
         await ctx.send(get_role_reference_links())
         return
 
-    for section in (BASICS, MODERN, FUTURE, ARCANA):
-        dataset = {
-            role_name: f'/{section}/{CLASSES}.md#{parse_index(str(role_name))}'
-            for role_name in D20[section].get(ROLES, [])
-        }
-        result = lookup(D20_BASE, dataset, message, item_name='role', ignore_keys=())
-        if 'I couldn\'t find that role' not in result:
-            await ctx.send(result)
-            return
+    role_entries = {
+        role_name: f'/{section}/{CLASSES}.md#{parse_index(str(role_name))}'
+        for section in (BASICS, MODERN, FUTURE, ARCANA)
+        for role_name in D20[section].get(ROLES, [])
+    }
+    result = lookup(D20_BASE, role_entries, message, item_name='role', ignore_keys=())
+    if 'I couldn\'t find that role' in result:
+        await ctx.send(build_not_found_role_message())
+        return
 
-    await ctx.send(build_not_found_role_message())
+    await ctx.send(result)
 
 @bot.command(aliases = ['equip', 'gear'])
 async def equipment(ctx):
@@ -218,7 +218,7 @@ def lookup(reference: str, dataset: dict, query: str = '', *, item_name: str, ig
     normalized_query = parse_index(query)
     result = (
         f'I couldn\'t find that {item_name}. '
-        f'Check and see if it is in one of these sections: {link("Mutations", reference)}'
+        f'Check and see if it is in one of these sections: {link(item_name.title(), reference)}'
     )
 
     if isinstance(dataset, dict):
@@ -226,13 +226,17 @@ def lookup(reference: str, dataset: dict, query: str = '', *, item_name: str, ig
     else:
         entries = dataset
 
+    matches = []
     for key, value in entries:
         if key in (INDEX, *ignore_keys):
             continue
 
         lookup_key = parse_index(str(key))
         if matches_query(normalized_query, lookup_key):
-            return f'Here is the info for {link(lookup_key, reference + value)}'
+            matches.append(f'Here is the info for {link(lookup_key, reference + value)}')
+
+    if matches:
+        return '\n'.join(matches)
 
     return result
 
@@ -246,4 +250,6 @@ def parse_index(message: str):
 def link(shown_text: str, url: str):
     return f'[{shown_text}]({url})'
 
-bot.run(str(token))
+if __name__ == '__main__':
+    """Start the bot only when this module is run directly, not when imported (for example, by tests)."""
+    bot.run(str(token))
