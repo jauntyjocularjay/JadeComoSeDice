@@ -488,7 +488,7 @@ D20 = {
     AVP: {
         RACES:{
             YAUTJA: f'/{AVP}/{RACES}/{YAUTJA}.md',
-            ENGINEERS: f'/{AVP}/{RACES}/{ENGINEERS}.md'
+            # ENGINEERS: f'/{AVP}/{RACES}/{ENGINEERS}.md'
         }
     }
 }

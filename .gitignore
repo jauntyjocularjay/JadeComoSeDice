@@ -4,3 +4,6 @@ venv/
 
 # files
 .env
+venv
+.pytest_cache
+__pychache__
